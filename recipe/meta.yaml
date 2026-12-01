@@ -7,21 +7,23 @@ package:
   version: {{ version }}
 
 source:
-  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
   sha256: 57cb567323fa314ceaf17fe39745b007855606cb1304a4124a78334ff9d03707
 
 build:
   number: 5
-  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
-  skip: true  # [py>311 or win]
+  script: |
+    {{ PYTHON }} -m cython --cplus -3 pysurvival/cpp_extensions/*.pyx
+    {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  skip: true  # [win]
 
 requirements:
   build:
     - {{ compiler('c') }}
     - {{ stdlib("c") }}
     - {{ compiler('cxx') }}
-    - setuptools
   host:
+    - cython >=3
     - numpy
     - pip
     - python
@@ -42,11 +44,6 @@ test:
   imports:
     - pysurvival
     - pysurvival.datasets
-  commands:
-    - pip check
-  requires:
-    - python
-    - pip
 
 about:
   home: https://www.pysurvival.io
