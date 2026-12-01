@@ -7,13 +7,15 @@ package:
   version: {{ version }}
 
 source:
-  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
   sha256: 57cb567323fa314ceaf17fe39745b007855606cb1304a4124a78334ff9d03707
 
 build:
-  number: 4
-  script: {{ PYTHON }} -m pip install . -vv
-  skip: true  # [py>38 or win]
+  number: 5
+  script: |
+    {{ PYTHON }} -m cython --cplus -3 pysurvival/cpp_extensions/*.pyx
+    {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  skip: true  # [win]
 
 requirements:
   build:
@@ -21,6 +23,7 @@ requirements:
     - {{ stdlib("c") }}
     - {{ compiler('cxx') }}
   host:
+    - cython >=3
     - numpy
     - pip
     - python
@@ -35,6 +38,7 @@ requirements:
     - scikit-learn
     - scipy
     - pytorch >=1.7.0
+    - {{ pin_compatible('numpy') }}
 
 test:
   imports:
